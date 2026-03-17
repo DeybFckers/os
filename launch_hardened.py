@@ -27,6 +27,11 @@ import sys
 import os
 import subprocess
 import platform
+import win32event
+
+os.environ["TMP"] = r"C:\TempLow"
+os.environ["TEMP"] = r"C:\TempLow"
+os.environ["TORCHINDUCTOR_CACHE_DIR"] = r"C:\TempLow"
 
 if platform.system() != "Windows":
     print("[launch_hardened] This launcher is Windows-only.")
@@ -81,7 +86,7 @@ def build_restricted_token():
     for luid, flags in all_privs:
         name = win32security.LookupPrivilegeName(None, luid)
         if name not in REQUIRED_PRIVILEGES:
-            privs_to_delete.append((luid, win32con.SE_PRIVILEGE_REMOVED))
+            privs_to_delete.append((luid, 0))
 
     # CreateRestrictedToken: strips privileges and marks as restricted
     restricted_token = win32security.CreateRestrictedToken(
@@ -242,7 +247,7 @@ def main():
     proc = spawn_restricted(python_exe, script_path, job)
 
     # Wait for child to finish
-    win32api.WaitForSingleObject(proc, win32con.INFINITE)
+    win32event.WaitForSingleObject(proc, 0xFFFFFFFF)
     exit_code = win32process.GetExitCodeProcess(proc)
     win32api.CloseHandle(proc)
 
